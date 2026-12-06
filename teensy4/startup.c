@@ -651,11 +651,25 @@ extern void usb_isr(void);
 // Code from :: https://community.nxp.com/thread/389002
 
 
+__attribute__((noreturn, used))
+static void unused_interrupt_vector_c(const uint32_t *stack);
+
+// Naked trampoline: pass the exception frame on before any prologue moves the stack pointer
 __attribute__((naked))
 void unused_interrupt_vector(void)
 {
+	__asm__ volatile(
+		"tst lr, #4\n"
+		"ite eq\n"
+		"mrseq r0, msp\n"
+		"mrsne r0, psp\n"
+		"b %c0\n"
+		: : "i" (unused_interrupt_vector_c));
+}
+
+static void unused_interrupt_vector_c(const uint32_t *stack)
+{
 	uint32_t i, ipsr, crc, count;
-	const uint32_t *stack;
 	struct arm_fault_info_struct *info;
 	const uint32_t *p, *end;
 
@@ -665,7 +679,6 @@ void unused_interrupt_vector(void)
 	asm volatile("mrs %0, ipsr\n" : "=r" (ipsr) :: "memory");
 	info = (struct arm_fault_info_struct *)0x2027FF80;
 	info->ipsr = ipsr;
-	asm volatile("tst lr, #4\nite eq\nmrseq %0, msp\nmrsne %0, psp\n" : "=r" (stack) :: "memory");
 	info->cfsr = SCB_CFSR;
 	info->hfsr = SCB_HFSR;
 	info->mmfar = SCB_MMFAR;
