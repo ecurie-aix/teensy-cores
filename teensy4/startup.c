@@ -91,12 +91,21 @@ static void ResetHandler2(void);
 __attribute__((section(".startup"), naked))
 void ResetHandler(void)
 {
-	IOMUXC_GPR_GPR17 = (uint32_t)&_flexram_bank_config;
-	IOMUXC_GPR_GPR16 = 0x00200007;
-	IOMUXC_GPR_GPR14 = 0x00AA0000;
-	__asm__ volatile("mov sp, %0" : : "r" ((uint32_t)&_estack) : "memory");
-	ResetHandler2();
-	__builtin_unreachable();
+	// Pure assembly: naked functions may not contain C statements (Clang enforces this), and nothing
+	// may touch the stack before FlexRAM is configured and SP points at _estack
+	__asm__ volatile(
+		"ldr r1, =0x400AC044\n"          // IOMUXC_GPR_GPR17
+		"ldr r0, =_flexram_bank_config\n"
+		"str r0, [r1]\n"
+		"ldr r0, =0x00200007\n"
+		"str r0, [r1, #-4]\n"            // IOMUXC_GPR_GPR16
+		"ldr r0, =0x00AA0000\n"
+		"str r0, [r1, #-12]\n"           // IOMUXC_GPR_GPR14
+		"ldr r0, =_estack\n"
+		"mov sp, r0\n"
+		"b %c0\n"
+		".ltorg\n"
+		: : "i" (ResetHandler2));
 }
 
 __attribute__((section(".startup"), noinline, noreturn))
