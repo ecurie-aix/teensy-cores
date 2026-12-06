@@ -45,6 +45,12 @@ SECTIONS
 		. = ALIGN(16);
 	} > ITCM  AT> FLASH
 
+	/* Clang emits unwind entries for every function; those for flash-resident code are out of
+	   PREL31 range of this table in ITCM, and nothing unwinds (-fno-exceptions), so drop them */
+	/DISCARD/ : {
+		*(.ARM.exidx.startup .ARM.exidx.flashmem* .ARM.exidx.progmem*)
+	}
+
 	.ARM.exidx : {
 		__exidx_start = .;
 		*(.ARM.exidx* .ARM.extab.text* .gnu.linkonce.armexidx.*)
