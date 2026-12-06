@@ -92,7 +92,18 @@ extern "C" {
 __attribute__((weak))
 int _write(int file, char *ptr, int len)
 {
+	// PATCH: Ignore the value returned by Serial::write. This fixes the issue with USB Serial
+	// that makes fmtlib throw errors when there is no USB connection since the internal stdout
+	// buffer overruns.
+#if 1
+	if (file >= 0 && file <= 2) {
+		// stdout, stdin, stderr
+		Serial.write((uint8_t *)ptr, len);
+		return len;
+	}
+#else
 	if (file >= 0 && file <= 2) file = (int)&Serial;
+#endif
 	return ((class Print *)file)->write((uint8_t *)ptr, len);
 }
 }
@@ -186,7 +197,7 @@ size_t Print::printNumber64(uint64_t n, uint8_t base, uint8_t sign)
 	return write(buf + i, sizeof(buf) - i);
 }
 
-size_t Print::printFloat(double number, uint8_t digits) 
+size_t Print::printFloat(double number, uint8_t digits)
 {
 	uint8_t sign=0;
 	size_t count=0;
@@ -195,7 +206,7 @@ size_t Print::printFloat(double number, uint8_t digits)
     	if (isinf(number)) return print("inf");
     	if (number > 4294967040.0f) return print("ovf");  // constant determined empirically
     	if (number <-4294967040.0f) return print("ovf");  // constant determined empirically
-	
+
 	// Handle negative numbers
 	if (number < 0.0) {
 		sign = 1;
@@ -226,11 +237,9 @@ size_t Print::printFloat(double number, uint8_t digits)
 			remainder *= 10.0;
 			n = (uint8_t)(remainder);
 			buf[count++] = '0' + n;
-			remainder -= n; 
+			remainder -= n;
 		}
 		count += write(buf, count);
 	}
 	return count;
 }
-
-
