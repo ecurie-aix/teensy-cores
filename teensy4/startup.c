@@ -38,14 +38,14 @@
 #include "debug/printf.h"
 
 // from the linker
-extern unsigned long _stextload;
-extern unsigned long _stext;
-extern unsigned long _etext;
-extern unsigned long _sdataload;
-extern unsigned long _sdata;
-extern unsigned long _edata;
-extern unsigned long _sbss;
-extern unsigned long _ebss;
+extern uint32_t _stextload;
+extern uint32_t _stext;
+extern uint32_t _etext;
+extern uint32_t _sdataload;
+extern uint32_t _sdata;
+extern uint32_t _edata;
+extern uint32_t _sbss;
+extern uint32_t _ebss;
 extern unsigned long _flexram_bank_config;
 extern unsigned long _estack;
 extern unsigned long _extram_start;
