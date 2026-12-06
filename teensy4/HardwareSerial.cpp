@@ -757,5 +757,5 @@ const pin_to_xbar_info_t PROGMEM pin_to_xbar_info[] = {
 #endif
 };
 
-const uint8_t PROGMEM count_pin_to_xbar_info = sizeof(pin_to_xbar_info)/sizeof(pin_to_xbar_info[0]);
+const uint8_t count_pin_to_xbar_info = sizeof(pin_to_xbar_info)/sizeof(pin_to_xbar_info[0]);
 
